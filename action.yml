@@ -39,7 +39,13 @@ runs:
           url="$urlPrefix/$urlSuffix"
           echo "Getting SOFA from $url"
           curl --http1.0 --output "${{ runner.temp }}/sofa_tmp/zip/${{ runner.os }}.zip" -L $url
-          unzip -qq "${{ runner.temp }}"/sofa_tmp/zip/${{ runner.os }}.zip -d "${{ runner.temp }}/sofa_tmp/binaries"
+          
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            7z x "${{ runner.temp }}"/sofa_tmp/zip/${{ runner.os }}.zip -o"${{ runner.temp }}/sofa_tmp/binaries"
+          else
+            unzip -qq "${{ runner.temp }}"/sofa_tmp/zip/${{ runner.os }}.zip -d "${{ runner.temp }}/sofa_tmp/binaries"
+          fi
+          
           $SUDO mv "${{ runner.temp }}"/sofa_tmp/binaries/SOFA-*/* "$SOFA_ROOT"
 
           if [[ "$RUNNER_OS" == "Windows" ]]; then
